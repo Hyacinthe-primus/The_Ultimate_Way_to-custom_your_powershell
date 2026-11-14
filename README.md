@@ -98,8 +98,9 @@ The banner and fastfetch only run in an interactive console. They are skipped wh
 | Tool | Required | Notes |
 |------|----------|-------|
 | [PowerShell 7](https://github.com/PowerShell/PowerShell) or Windows PowerShell 5.1 | Yes | One setup covers both |
-| [Nerd Font](https://www.nerdfonts.com/) | Yes | JetBrainsMono Nerd Font recommended |
-| [fastfetch](https://github.com/fastfetch-cli/fastfetch) | Yes | System info panel |
+| [Nerd Font](https://www.nerdfonts.com/) | Yes | JetBrainsMono Nerd Font recommended; installed by the installer if missing |
+| [fastfetch](https://github.com/fastfetch-cli/fastfetch) | Yes | System info panel; installed by the installer if missing |
+| [winget](https://learn.microsoft.com/windows/package-manager/) | Optional | Used to install the two tools above when they are missing |
 | [Windows Terminal](https://github.com/microsoft/terminal) | Recommended | Use the included `settings.json` |
 | [Git](https://git-scm.com/) | Optional | The prompt shows the branch when you are inside a repository |
 
@@ -107,11 +108,13 @@ The banner and fastfetch only run in an interactive console. They are skipped wh
 
 ## Installation
 
-### 1. Install a Nerd Font and fastfetch
+### 1. Install a Nerd Font and fastfetch (optional)
+
+The installer installs both automatically with winget when they are missing. To install them yourself instead:
 
 ```powershell
 winget install -e --id DEVCOM.JetBrainsMonoNerdFont
-winget install fastfetch
+winget install -e --id Fastfetch-cli.Fastfetch
 ```
 
 fastfetch is also available through `scoop install fastfetch`, `choco install fastfetch`, or the [releases page](https://github.com/fastfetch-cli/fastfetch/releases).
@@ -134,13 +137,14 @@ pwsh -ExecutionPolicy Bypass -File .\install.ps1
 
 The installer:
 
+- installs fastfetch and the JetBrainsMono Nerd Font with winget when they are missing (if winget is unavailable, it prints the manual command instead),
 - copies the profile loader to the path stored in `$PROFILE` (this respects OneDrive-redirected Documents folders),
 - copies the `PoshKit.*` modules into the `Modules` folder that sits next to the profile (`$PROFILE`'s parent folder), which is exactly where the loader looks for them,
 - copies the fastfetch config, launcher and ASCII art to `~/.config/fastfetch/`,
 - backs up any existing file that differs as `<name>.bak-<timestamp>` and never deletes anything,
 - unblocks the copied files so `RemoteSigned` accepts them.
 
-Preview what it would do without changing anything:
+Preview what it would do without changing anything (this also skips the winget installs):
 
 ```powershell
 pwsh -ExecutionPolicy Bypass -File .\install.ps1 -WhatIf
