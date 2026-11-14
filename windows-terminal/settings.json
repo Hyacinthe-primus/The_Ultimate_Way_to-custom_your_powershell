@@ -62,11 +62,12 @@
                 "cellHeight": "1.2",
                 "colorGlyphs": true,
                 "face": "JetBrainsMono Nerd Font Mono",
-                "size": 10,
-                "weight": "extra-black"
+                "size": 11,
+                "weight": "Normal"
             },
+            "historySize": 30000,
             "intenseTextStyle": "all",
-            "opacity": 80,
+            "opacity": 60,
             "padding": "8",
             "useAcrylic": true
         },
