@@ -44,20 +44,34 @@ foreach ($name in 'PoshKit.Welcome', 'PoshKit.Shell', 'PoshKit.Files',
 }
 
 # Skip the banner when output is redirected or the host is not a console.
-$isInteractiveConsole = ($Host.Name -eq 'ConsoleHost') -and
-                        [Environment]::UserInteractive -and
-                        (-not [Console]::IsOutputRedirected)
+# The interactive startup is deferred to the first prompt: fastfetch is the slow
+# part of the old startup, and PowerShell prints "Loading personal and system
+# profiles took ... ms" above 500 ms. Clearing the screen from the first prompt
+# also removes that line when a slow machine still prints it.
+$global:PoshKitStartupPending = ($Host.Name -eq 'ConsoleHost') -and
+                                [Environment]::UserInteractive -and
+                                (-not [Console]::IsOutputRedirected)
+$global:PoshKitBasePrompt = $null
+$promptCommand = Get-Command prompt -Module PoshKit.Shell -CommandType Function -ErrorAction SilentlyContinue
+if ($promptCommand) { $global:PoshKitBasePrompt = $promptCommand.ScriptBlock }
 
-if ($isInteractiveConsole) {
-    Clear-Host
+function global:prompt {
+    if ($global:PoshKitStartupPending) {
+        $global:PoshKitStartupPending = $false
 
-    $fastfetchScript = Join-Path $HOME '.config/fastfetch/fastfetch-random.ps1'
-    if ((Get-Command fastfetch -CommandType Application -ErrorAction SilentlyContinue) -and
-        (Test-Path -LiteralPath $fastfetchScript)) {
-        & $fastfetchScript
+        try { Clear-Host } catch {}
+
+        $fastfetchScript = Join-Path $HOME '.config/fastfetch/fastfetch-random.ps1'
+        if ((Get-Command fastfetch -CommandType Application -ErrorAction SilentlyContinue) -and
+            (Test-Path -LiteralPath $fastfetchScript)) {
+            & $fastfetchScript
+        }
+
+        if (Get-Command Show-Welcome -ErrorAction SilentlyContinue) { Show-Welcome }
     }
 
-    if (Get-Command Show-Welcome -ErrorAction SilentlyContinue) { Show-Welcome }
+    if ($global:PoshKitBasePrompt) { & $global:PoshKitBasePrompt }
+    else { "PS $($PWD.Path)> " }
 }
 
 foreach ($err in $loadErrors) {
@@ -65,7 +79,7 @@ foreach ($err in $loadErrors) {
 }
 
 Remove-Variable moduleCandidates, moduleRoot, loadErrors, loadModule, name, err,
-    isInteractiveConsole, fastfetchScript -ErrorAction SilentlyContinue
+    promptCommand -ErrorAction SilentlyContinue
 
 Set-Alias -Name vim -Value nvim
 

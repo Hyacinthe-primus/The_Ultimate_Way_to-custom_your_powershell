@@ -53,7 +53,7 @@
 Windows Terminal (settings.json: Catppuccin Mocha scheme + Nerd Font)
         |
         v
-PowerShell profile loader (console setup, startup sequence, reload)
+PowerShell profile loader (console setup, modules, deferred startup, reload)
         |
         +-- Modules/PoshKit.Welcome   date, time, random quote
         +-- Modules/PoshKit.Shell     prompt, bookmarks, env, clip, paste, help
@@ -71,6 +71,8 @@ fastfetch-random.ps1
 Everything runs locally at shell startup. There are no background processes and no telemetry. `weather` and `ip`-style lookups (if you add them) make network calls only when you run them; `serve` listens only while you keep it running.
 
 The banner and fastfetch only run in an interactive console. They are skipped when the output is redirected (for example `pwsh -Command ...` called from a script), so they never pollute captured output.
+
+They are also drawn on the first prompt instead of while the profile loads. That keeps profile loading fast and clears the `Loading personal and system profiles took ... ms` line, which PowerShell prints when profile loading exceeds 500 ms.
 
 ---
 
